@@ -3,10 +3,12 @@ msAlgoBot - Main entry point
 Indian Stock Market Algo Trading Bot
 
 Usage:
-    python main.py auth        # Generate login URL & authenticate
-    python main.py profile     # Test connection - show profile
-    python main.py quote SYMBOL # Get live quote (e.g., NSE:NIFTY50-INDEX)
-    python main.py run         # Run strategy (coming soon)
+    python main.py auth          # Generate login URL & authenticate
+    python main.py auth CODE     # Exchange auth code for token
+    python main.py profile       # Test connection - show profile
+    python main.py quote SYMBOL  # Get live quote (e.g., NSE:NIFTY50-INDEX)
+    python main.py run           # Run strategy (coming soon)
+    python main.py paperclip     # Start Paperclip AI heartbeat server
 """
 import sys
 
@@ -61,6 +63,20 @@ def main():
         mode = "PAPER" if PAPER_TRADE else "LIVE"
         logger.info(f"Starting msAlgoBot in {mode} mode with {ACTIVE_BROKER}")
         print(f"Strategy runner coming soon... (Mode: {mode})")
+
+    elif command == "paperclip":
+        from paperclip.heartbeat_server import start_heartbeat_server
+        port = int(sys.argv[2]) if len(sys.argv) > 2 else 8089
+        mode = "PAPER" if PAPER_TRADE else "LIVE"
+        logger.info(f"Starting Paperclip agent server ({mode} mode)")
+        print(f"msAlgoBot Paperclip Agent")
+        print(f"  Mode:   {mode}")
+        print(f"  Broker: {ACTIVE_BROKER}")
+        print(f"  Port:   {port}")
+        print(f"\nRegister in Paperclip as HTTP agent: http://localhost:{port}")
+        print(f"Heartbeat endpoint: POST http://localhost:{port}/heartbeat")
+        print(f"\nPress Ctrl+C to stop.\n")
+        start_heartbeat_server(port=port, broker=broker, strategy=None)
 
     else:
         print(f"Unknown command: {command}")

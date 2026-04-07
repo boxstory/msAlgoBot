@@ -1,0 +1,80 @@
+# ===========================================
+# Paperclip AI - Company Template for msAlgoBot
+# ===========================================
+# Import this into Paperclip:
+#   npx paperclipai company import --file paperclip/company.yaml
+#
+# Or use as reference when setting up via Paperclip UI.
+
+company:
+  name: "msAlgoBot Trading Co"
+  mission: "Execute algorithmic trading strategies on Indian stock markets with disciplined risk management"
+
+agents:
+  - role: "Trading Bot Operator"
+    title: "Head Trader"
+    type: "http"
+    endpoint: "http://localhost:8089"
+    heartbeat_schedule: "*/5 9-15 * * 1-5"  # Every 5 min during market hours (Mon-Fri)
+    budget:
+      monthly_tokens: 100000
+    job_description: |
+      Execute trading strategies on NSE/BSE via Fyers API.
+      - Monitor live quotes and generate signals
+      - Place orders in paper/live mode
+      - Report P&L and positions every heartbeat
+      - Escalate errors and unusual market conditions
+    goals:
+      - "Execute strategy signals with <2s latency"
+      - "Maintain daily drawdown under 2%"
+      - "Log all trades with full audit trail"
+
+  - role: "Risk Manager"
+    title: "Risk Officer"
+    type: "claude-code"
+    heartbeat_schedule: "0,30 9-15 * * 1-5"  # Every 30 min during market hours
+    budget:
+      monthly_tokens: 50000
+    job_description: |
+      Monitor trading activity and enforce risk limits.
+      - Check daily P&L against drawdown limits
+      - Pause trading if max loss exceeded
+      - Review open positions for concentration risk
+      - Generate end-of-day risk report
+    goals:
+      - "Max daily loss: 2% of capital"
+      - "Max single position: 10% of capital"
+      - "Pause trading if 3 consecutive losses"
+
+  - role: "Market Analyst"
+    title: "Research Analyst"
+    type: "claude-code"
+    heartbeat_schedule: "0 8 * * 1-5"  # Daily at 8 AM before market opens
+    budget:
+      monthly_tokens: 30000
+    job_description: |
+      Pre-market analysis and strategy recommendations.
+      - Scan overnight global market moves
+      - Check FII/DII data
+      - Identify key support/resistance levels
+      - Flag major events (RBI policy, earnings, etc.)
+    goals:
+      - "Deliver pre-market brief by 8:30 AM"
+      - "Flag high-impact events 1 day in advance"
+
+governance:
+  approval_gates:
+    - trigger: "live_trade_mode_change"
+      approver: "human"
+      description: "Switching from paper to live trading requires human approval"
+    - trigger: "budget_increase"
+      approver: "human"
+      description: "Any budget increase requires human approval"
+
+  escalation_policy:
+    - condition: "daily_loss > 1.5%"
+      action: "alert_human"
+    - condition: "daily_loss > 2%"
+      action: "pause_trading"
+    - condition: "api_error_count > 5"
+      action: "alert_human"
