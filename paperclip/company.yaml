@@ -8,14 +8,16 @@
 
 company:
   name: "msAlgoBot Trading Co"
-  mission: "Execute algorithmic trading strategies on Indian stock markets with disciplined risk management"
+  mission: "Execute algorithmic trading strategies on Indian stock markets with disciplined risk management and 24/7 intelligence gathering"
 
 agents:
+  # ─── CORE TRADING ─────────────────────────────────────────
   - role: "Trading Bot Operator"
     title: "Head Trader"
     type: "http"
     endpoint: "http://localhost:8089"
     heartbeat_schedule: "*/5 9-15 * * 1-5"  # Every 5 min during market hours (Mon-Fri)
+    reports_to: "CEO"
     budget:
       monthly_tokens: 100000
     job_description: |
@@ -29,10 +31,12 @@ agents:
       - "Maintain daily drawdown under 2%"
       - "Log all trades with full audit trail"
 
+  # ─── RISK MANAGEMENT ──────────────────────────────────────
   - role: "Risk Manager"
     title: "Risk Officer"
     type: "claude-code"
     heartbeat_schedule: "0,30 9-15 * * 1-5"  # Every 30 min during market hours
+    reports_to: "CEO"
     budget:
       monthly_tokens: 50000
     job_description: |
@@ -46,21 +50,138 @@ agents:
       - "Max single position: 10% of capital"
       - "Pause trading if 3 consecutive losses"
 
+  # ─── 24/7 NEWS WATCHER ────────────────────────────────────
+  - role: "News Intelligence"
+    title: "News Watcher (24/7)"
+    type: "http"
+    endpoint: "http://localhost:8089/agents/news/scan"
+    heartbeat_schedule: "*/3 * * * *"  # Every 3 minutes, 24/7, all days
+    reports_to: "CEO"
+    budget:
+      monthly_tokens: 80000
+    job_description: |
+      24/7 real-time news monitoring for market-moving events.
+      Sources: Moneycontrol, Economic Times, LiveMint, Business Standard,
+               RBI official feeds, Google News, NSE announcements.
+
+      Responsibilities:
+      - Scan 15+ RSS feeds every 3 minutes
+      - Classify news by impact: HIGH / MEDIUM / LOW
+      - Immediately escalate HIGH impact news to CEO
+      - Track RBI policy changes, FII/DII flows, global events
+      - Generate pre-market and post-market news summaries
+      - Monitor overnight US/Europe/Asia market moves
+
+      HIGH impact keywords: RBI, repo rate, Fed, crash, circuit halt,
+        war, sanctions, FII outflow, SEBI ban, earnings miss
+    goals:
+      - "Zero missed HIGH-impact news events"
+      - "Escalate breaking news within 5 minutes"
+      - "Daily pre-market summary by 8:30 AM"
+      - "Track overnight global events for India impact"
+
+  # ─── STRATEGY RESEARCHER ──────────────────────────────────
+  - role: "Strategy Researcher"
+    title: "Technical Strategy Analyst"
+    type: "http"
+    endpoint: "http://localhost:8089/agents/strategy/recommend"
+    heartbeat_schedule: "0 20 * * *"  # Daily at 8 PM (post-market study)
+    reports_to: "CEO"
+    budget:
+      monthly_tokens: 60000
+    job_description: |
+      Deep study of technical analysis strategies for Indian stock market.
+
+      Knowledge domains:
+      - Trend following: SMA/EMA crossovers, Supertrend, Parabolic SAR, ADX
+      - Momentum: RSI, MACD, Stochastic, CCI
+      - Volatility: Bollinger Bands, ATR, India VIX
+      - Volume: OBV, VWAP, Volume Profile
+      - Chart patterns: H&S, Double Top/Bottom, Flags, Triangles
+      - Candlestick patterns: Doji, Hammer, Engulfing, Morning Star
+
+      Responsibilities:
+      - Evaluate which strategies work in current market regime
+      - Backtest strategies on historical data
+      - Recommend strategy changes based on market conditions
+      - Study new indicator combinations
+      - Compare performance across timeframes (5min, 15min, daily)
+      - Report strategy performance weekly
+
+      Pre-built strategies available:
+      - Nifty Supertrend Intraday (trending markets)
+      - EMA 9/21 Crossover Swing (daily timeframe)
+      - RSI Mean Reversion (large-cap oversold bounces)
+      - BankNifty Short Straddle (sideways markets)
+      - VWAP Bounce Intraday (liquid large-caps)
+    goals:
+      - "Maintain library of 10+ tested strategies"
+      - "Weekly performance report for each active strategy"
+      - "Recommend strategy switch when market regime changes"
+      - "Backtest every strategy before live deployment"
+
+  # ─── BULK DEAL & WHALE WATCHER ────────────────────────────
+  - role: "Deal Intelligence"
+    title: "Bulk Deal & Whale Portfolio Watcher"
+    type: "http"
+    endpoint: "http://localhost:8089/agents/deals/scan"
+    heartbeat_schedule: "0 16,18,20 * * 1-5"  # 4 PM, 6 PM, 8 PM on weekdays
+    reports_to: "CEO"
+    budget:
+      monthly_tokens: 40000
+    job_description: |
+      Monitor bulk/block deals, insider trades, and whale investor activity.
+      Report actionable intelligence to CEO for trading decisions.
+
+      Data sources:
+      - NSE bulk deals (daily)
+      - NSE block deals (daily)
+      - BSE bulk deals (daily)
+      - SEBI SAST disclosures (insider/promoter buy/sell)
+      - Quarterly shareholding patterns
+      - Daily FII/DII cash market activity
+      - Mutual fund monthly portfolio changes
+
+      Tracked whale investors:
+      - Rare Enterprises (Jhunjhunwala Estate)
+      - Radhakishan Damani (DMart founder)
+      - Dolly Khanna
+      - Vijay Kedia
+      - Ashish Kacholia
+      - Mukul Agrawal
+      - Anchor investors in recent IPOs
+
+      Alert triggers:
+      - Any tracked whale appears in bulk/block deal → HIGH alert
+      - Promoter buying own stock → BULLISH signal
+      - Promoter selling > 1% stake → BEARISH signal
+      - FII net selling > 2000 Cr → CAUTION alert
+      - FII net buying > 2000 Cr → BULLISH signal
+    goals:
+      - "Catch 100% of whale investor bulk/block deals"
+      - "Report promoter buying/selling within same day"
+      - "Daily FII/DII summary by 5 PM"
+      - "Flag unusual institutional activity immediately"
+
+  # ─── PRE-MARKET ANALYST ───────────────────────────────────
   - role: "Market Analyst"
-    title: "Research Analyst"
+    title: "Pre-Market Research Analyst"
     type: "claude-code"
     heartbeat_schedule: "0 8 * * 1-5"  # Daily at 8 AM before market opens
+    reports_to: "CEO"
     budget:
       monthly_tokens: 30000
     job_description: |
-      Pre-market analysis and strategy recommendations.
-      - Scan overnight global market moves
-      - Check FII/DII data
+      Pre-market analysis combining inputs from all other agents.
+      - Collect overnight news from News Watcher
+      - Get FII/DII data from Deal Watcher
+      - Get strategy recommendation from Strategy Researcher
       - Identify key support/resistance levels
-      - Flag major events (RBI policy, earnings, etc.)
+      - Compile actionable pre-market brief for CEO
     goals:
       - "Deliver pre-market brief by 8:30 AM"
       - "Flag high-impact events 1 day in advance"
+      - "Combine all agent inputs into unified view"
 
 governance:
   approval_gates:
@@ -70,11 +191,20 @@ governance:
     - trigger: "budget_increase"
       approver: "human"
       description: "Any budget increase requires human approval"
+    - trigger: "new_strategy_deployment"
+      approver: "human"
+      description: "Deploying a new strategy to live requires human approval"
 
   escalation_policy:
+    - condition: "high_impact_news"
+      action: "alert_ceo_and_human"
+    - condition: "whale_deal_detected"
+      action: "alert_ceo"
     - condition: "daily_loss > 1.5%"
       action: "alert_human"
     - condition: "daily_loss > 2%"
       action: "pause_trading"
     - condition: "api_error_count > 5"
       action: "alert_human"
+    - condition: "fii_net_sell > 2000cr"
+      action: "alert_ceo_and_risk_manager"

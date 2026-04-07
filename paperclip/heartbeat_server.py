@@ -39,6 +39,12 @@ class HeartbeatHandler(BaseHTTPRequestHandler):
             self._handle_heartbeat()
         elif self.path == "/task":
             self._handle_task()
+        elif self.path == "/agents/news/scan":
+            self._handle_news_scan()
+        elif self.path == "/agents/strategy/recommend":
+            self._handle_strategy_recommend()
+        elif self.path == "/agents/deals/scan":
+            self._handle_deals_scan()
         elif self.path == "/shutdown":
             self._handle_shutdown()
         else:
@@ -52,9 +58,19 @@ class HeartbeatHandler(BaseHTTPRequestHandler):
                 "mode": "PAPER" if PAPER_TRADE else "LIVE",
                 "last_heartbeat": agent_state["last_heartbeat"],
                 "uptime": True,
+                "agents": ["trader", "news_watcher", "strategy_researcher", "bulk_deal_watcher"],
             })
         elif self.path == "/status":
             self._respond(200, agent_state)
+        elif self.path == "/agents":
+            self._respond(200, {
+                "agents": [
+                    {"name": "trader", "type": "http", "status": agent_state["status"]},
+                    {"name": "news_watcher", "type": "http", "endpoint": "/agents/news/scan"},
+                    {"name": "strategy_researcher", "type": "http", "endpoint": "/agents/strategy/recommend"},
+                    {"name": "bulk_deal_watcher", "type": "http", "endpoint": "/agents/deals/scan"},
+                ],
+            })
         else:
             self._respond(404, {"error": "Not found"})
 
@@ -180,6 +196,39 @@ class HeartbeatHandler(BaseHTTPRequestHandler):
             result["status"] = "unknown_task"
             result["message"] = f"Task type '{task_type}' not recognized"
 
+        self._respond(200, result)
+
+    def _handle_news_scan(self):
+        """Trigger news watcher scan."""
+        from agents.news_watcher import NewsWatcher
+        watcher = NewsWatcher()
+        result = watcher.scan()
+        self._respond(200, result)
+
+    def _handle_strategy_recommend(self):
+        """Trigger strategy researcher."""
+        from agents.strategy_researcher import StrategyResearcher
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(content_length)) if content_length else {}
+
+        researcher = StrategyResearcher()
+        if body.get("action") == "recommend":
+            result = researcher.recommend_strategy(
+                market_condition=body.get("market_condition", "unknown"),
+                capital=body.get("capital", 100000),
+                experience=body.get("experience", "beginner"),
+            )
+        elif body.get("action") == "evaluate":
+            result = researcher.evaluate_indicator(body.get("indicator", "rsi"))
+        else:
+            result = researcher.heartbeat_response(body.get("goal", {}))
+        self._respond(200, result)
+
+    def _handle_deals_scan(self):
+        """Trigger bulk/block deal watcher scan."""
+        from agents.bulk_deal_watcher import BulkDealWatcher
+        watcher = BulkDealWatcher()
+        result = watcher.scan()
         self._respond(200, result)
 
     def _handle_shutdown(self):
